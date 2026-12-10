@@ -1,1 +1,1 @@
-[![fadillahrohman](https://circleci.com/gh/fadillahrohman/RickMorty.svg?style=svg)](https://circleci.com/gh/fadillahrohman/RickMorty)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/fadillahrohman/RickMorty/tree/master.svg?style=svg&circle-token=CCIPRJ_Xy9UKx4BAzjvwbbNNe4xJ6_0a65640a41ee62448ed48e62a951095c5c348fd1)](https://dl.circleci.com/status-badge/redirect/gh/fadillahrohman/RickMorty/tree/master)
