@@ -10,6 +10,8 @@ import com.apps.rickmorty.core.data.source.remote.network.ApiService
 import com.apps.rickmorty.core.domain.repository.ICharacterRepository
 import com.apps.rickmorty.core.domain.usecase.CharacterInteractor
 import com.apps.rickmorty.core.domain.usecase.CharacterUseCase
+import net.zetetic.database.sqlcipher.SupportOpenHelperFactory
+import okhttp3.CertificatePinner
 import okhttp3.Dns
 import okhttp3.OkHttpClient
 import okhttp3.logging.HttpLoggingInterceptor
@@ -24,8 +26,18 @@ import java.util.concurrent.TimeUnit
 val coreModule = module {
     single {
         val logging = HttpLoggingInterceptor().apply {
-            level = HttpLoggingInterceptor.Level.BASIC
+            level = if (BuildConfig.DEBUG) {
+                HttpLoggingInterceptor.Level.BASIC
+            } else {
+                HttpLoggingInterceptor.Level.NONE
+            }
         }
+
+        val hostname = "rickandmortyapi.com"
+        val certificatePinner = CertificatePinner.Builder()
+            .add(hostname, "sha256/4HQtdsbE14lqcEw5YHG4JVx5rHWfpCmS09cZ0yfVd4U=")
+            .build()
+
         val customDns = object : Dns {
             override fun lookup(hostname: String): List<InetAddress> {
                 return try {
@@ -46,14 +58,17 @@ val coreModule = module {
                 }
             }
         }
+
         OkHttpClient.Builder()
             .dns(customDns)
             .addInterceptor(logging)
+            .certificatePinner(certificatePinner)
             .connectTimeout(30, TimeUnit.SECONDS)
             .readTimeout(30, TimeUnit.SECONDS)
             .retryOnConnectionFailure(true)
             .build()
     }
+
     single {
         Retrofit.Builder()
             .baseUrl(BuildConfig.BASE_URL)
@@ -64,8 +79,13 @@ val coreModule = module {
     single { get<Retrofit>().create(ApiService::class.java) }
 
     single {
+        System.loadLibrary("sqlcipher")
+        val passphrase = "rickmorty_secret_key".toByteArray(Charsets.UTF_8)
+        val factory = SupportOpenHelperFactory(passphrase)
+
         Room.databaseBuilder(androidContext(), CharacterDatabase::class.java, "character.db")
             .fallbackToDestructiveMigration()
+            .openHelperFactory(factory)
             .build()
     }
     single { get<CharacterDatabase>().characterDao() }

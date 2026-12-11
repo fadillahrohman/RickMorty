@@ -1,0 +1,15 @@
+# Gson / Retrofit Models
+-keep class com.apps.rickmorty.core.data.source.remote.response.** { *; }
+-keep class com.apps.rickmorty.core.domain.model.** { *; }
+
+# Room Entities
+-keep class com.apps.rickmorty.core.data.source.local.entity.** { *; }
+
+# SQLCipher
+-keep class net.zetetic.** { *; }
+-keep class net.sqlcipher.** { *; }
+
+# OkHttp / Retrofit
+-dontwarn okhttp3.**
+-dontwarn okio.**
+-dontwarn retrofit2.**
