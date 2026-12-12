@@ -36,6 +36,7 @@ val coreModule = module {
         val hostname = "rickandmortyapi.com"
         val certificatePinner = CertificatePinner.Builder()
             .add(hostname, "sha256/4HQtdsbE14lqcEw5YHG4JVx5rHWfpCmS09cZ0yfVd4U=")
+            .add(hostname, "sha256/kIdp6NNEd8wsugYyyIYFsi1ylMCED3hZbSR8ZFsa/A4=")
             .build()
 
         val customDns = object : Dns {
